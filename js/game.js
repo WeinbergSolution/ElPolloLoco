@@ -21,6 +21,9 @@ window.addEventListener("keydown", (e) => {
   if (e.keyCode == 65) {
     keyboard.LEFT = true;
   }
+  if (e.keyCode == 70) {
+    keyboard.F = true;
+  }
 
   if (e.keyCode == 38) {
     keyboard.UP = true;
@@ -46,6 +49,10 @@ window.addEventListener("keyup", (e) => {
   if (e.keyCode == 65) {
     keyboard.LEFT = false;
   }
+  if (e.keyCode == 70) {
+    keyboard.F = false;
+  }
+
   if (e.keyCode == 38) {
     keyboard.UP = false;
   }

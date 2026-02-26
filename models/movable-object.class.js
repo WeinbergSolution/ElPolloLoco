@@ -16,7 +16,11 @@ class MovabaleObject extends DrawableObject {
   }
 
   isAboveGround() {
-    return this.y < 180;
+    if (this instanceof Trowableobject) {
+      return true;
+    } else {
+      return this.y < 180;
+    }
   }
 
   isColliding(movableObject) {
