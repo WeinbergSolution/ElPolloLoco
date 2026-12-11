@@ -1,30 +1,85 @@
 <!doctype html>
 <html lang="de">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>El Pollo Loco</title>
-    <link rel="stylesheet" href="./style.css" />
-    <script src="./models/drawable-Object.class.js"></script>
-    <script src="./models/movable-object.class.js"></script>
-    <script src="./models/character.class.js"></script>
-    <script src="./models/chicken.class.js"></script>
-    <script src="./models/clouds.class.js"></script>
-    <script src="./models/status-bar.class.js"></script>
-    <script src="./models/bottle-bar.class.js"></script>
-    <script src="./models/coins-bar.class.js"></script>
-    <script src="./models/world.class.js"></script>
-    <script src="./models/background-object.class.js"></script>
-    <script src="./models/keyboard.class.js"></script>
-    <script src="./models/endboss.class.js"></script>
-    <script src="./models/level.class.js"></script>
-    <script src="./models/trowable-object.class.js"></script>
-    <script src="./levels/level1.js"></script>
-    <script src="./models/collidable-object.class.js"></script>
-    <script src="./js/game.js"></script>
-  </head>
-  <body onload="init()">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Pollo Loco</title>
+  <link rel="icon" href="./assets/img/7_statusbars/3_icons/icon_salsa_bottle.png" type="image/png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./classes/drawable-object.class.js"></script>
+  <script defer src="./classes/collidable-object.class.js"></script>
+  <script defer src="./classes/movable-object.class.js"></script>
+  <script defer src="./classes/background-object.class.js"></script>
+  <script defer src="./classes/cloud.class.js"></script>
+  <script defer src="./classes/character.class.js"></script>
+  <script defer src="./classes/chicken.class.js"></script>
+  <script defer src="./classes/small-chicken.class.js"></script>
+  <script defer src="./classes/endboss.class.js"></script>
+  <script defer src="./classes/collectible.class.js"></script>
+  <script defer src="./classes/throwable-object.class.js"></script>
+  <script defer src="./classes/status-bar.class.js"></script>
+  <script defer src="./classes/keyboard.class.js"></script>
+  <script defer src="./classes/game-sounds.class.js"></script>
+  <script defer src="./classes/level.class.js"></script>
+  <script defer src="./levels/level1.js"></script>
+  <script defer src="./classes/world.class.js"></script>
+  <script defer src="./script.js"></script>
+</head>
+<body class="game-page">
+  <main class="game-layout">
     <h1>El Pollo Loco</h1>
-    <canvas id="gameCanvas" width="720" height="480"></canvas>
-  </body>
+    <section class="game-stage" id="gameStage" aria-label="El Pollo Loco Spielfeld">
+      <canvas id="gameCanvas" width="720" height="480" tabindex="-1" aria-label="Spielfeld" hidden>
+        Dein Browser unterstützt den Canvas für dieses Spiel nicht.
+      </canvas>
+      <section class="screen start-screen" id="startScreen" aria-label="Startbildschirm">
+        <nav class="screen-actions start-menu" aria-label="Hauptmenü">
+          <button type="button" class="button primary" id="startButton">Spiel starten</button>
+          <button type="button" class="button" id="helpButton">Steuerung</button>
+          <a class="button" href="./templates/impressum.html">Impressum</a>
+        </nav>
+      </section>
+      <section class="screen end-screen" id="endScreen" aria-labelledby="endTitle" hidden>
+        <div class="end-card">
+          <h2 id="endTitle"></h2>
+          <p id="endSummary"></p>
+          <div class="screen-actions">
+            <button type="button" class="button primary" id="restartButton">Nochmal spielen</button>
+            <button type="button" class="button" id="homeButton">Zum Start</button>
+          </div>
+        </div>
+      </section>
+      <button type="button" class="button sound-button" id="muteButton" aria-pressed="false" aria-label="Stummschaltung">Ton an</button>
+      <div class="touch-controls" id="touchControls" aria-label="Touchsteuerung" hidden>
+        <div class="touch-group">
+          <button type="button" class="button touch-button" data-action="left" aria-label="Links">←</button>
+          <button type="button" class="button touch-button" data-action="right" aria-label="Rechts">→</button>
+        </div>
+        <div class="touch-group">
+          <button type="button" class="button touch-button" data-action="jump" aria-label="Springen">↑</button>
+          <button type="button" class="button touch-button" data-action="throw" aria-label="Flasche werfen">Wurf</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <aside class="rotate-screen" aria-label="Hinweis zum Querformat">
+    <h2>Bitte Gerät drehen</h2>
+    <p>Du kannst El Pollo Loco im Querformat spielen.</p>
+  </aside>
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <div class="help-content">
+      <form method="dialog">
+        <button type="submit" class="button close-button" aria-label="Steuerung schließen" autofocus>×</button>
+      </form>
+      <h2 id="helpTitle">So spielst du</h2>
+      <p>Sammle Münzen und Salsa-Flaschen. Spring von oben auf die kleinen und normalen Hühner. Triff den Endboss mit vier Flaschen. Spring über seinen Angriff, um hinter ihm weitere Flaschen zu sammeln.</p>
+      <dl>
+        <dt>Laufen</dt><dd><kbd>←</kbd> <kbd>→</kbd> oder <kbd>A</kbd> <kbd>D</kbd></dd>
+        <dt>Springen</dt><dd><kbd>Leertaste</kbd> oder <kbd>↑</kbd></dd>
+        <dt>Werfen</dt><dd><kbd>F</kbd></dd>
+      </dl>
+      <p>Auf dem Handy oder Tablet erscheinen die Tasten im Spielfeld.</p>
+    </div>
+  </dialog>
+</body>
 </html>
