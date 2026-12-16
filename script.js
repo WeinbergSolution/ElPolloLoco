@@ -102,7 +102,7 @@ function toggleMute(event) {
 
 /** Shows the action taken by the sound button. */
 function updateMuteButton() {
-  muteButton.textContent = sounds.muted ? "Ton einschalten" : "Ton ausschalten";
+  muteButton.textContent = sounds.muted ? "Ton an" : "Ton aus";
 }
 
 /** @returns {boolean} Whether a round is active. */
