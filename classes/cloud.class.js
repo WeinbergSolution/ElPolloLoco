@@ -1,19 +1,19 @@
-/** Wolke, die langsam durch das Level zieht. */
+/** Cloud that drifts slowly through the level. */
 class Cloud extends MovableObject {
   y = 20;
   width = 500;
   height = 250;
   speed = 0.3;
 
-  /** @param {number} x - Startposition. */
+  /** @param {number} x - Starting position. */
   constructor(x) {
     super();
     this.x = x;
     this.img = this.loadImage("./assets/img/5_background/layers/4_clouds/1.png");
   }
 
-  /** Versetzt die Wolke nach einem Durchlauf an den rechten Kartenrand.
-   * @param {number} levelWidth - Breite der Karte in Pixeln.
+  /** Moves the cloud to the right edge after it passes through the level.
+   * @param {number} levelWidth - Level width in pixels.
    */
   update(levelWidth) {
     this.moveLeft();

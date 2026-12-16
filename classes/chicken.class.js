@@ -1,16 +1,16 @@
-/** Normales Huhn mit Laufanimation und einem Trefferpunkt. */
+/** Regular chicken with a walk cycle and one hit point. */
 class Chicken extends MovableObject {
-  y = 382;
   width = 58;
   height = 54;
   speed = 0.65;
   energy = 1;
   damage = 15;
   deathSound = "chicken";
-  offset = { top: 4, right: 3, bottom: 6, left: 3 };
+  offset = { top: 4, right: 3, bottom: 5, left: 3 };
+  y = MovableObject.groundLine - this.height + this.offset.bottom;
 
-  /** @param {number} x - Startposition.
-   * @param {string} kind - Bildordner des Gegnertyps.
+  /** @param {number} x - Starting position.
+   * @param {string} kind - Sprite folder for the enemy type.
    */
   constructor(x, kind = "chicken_normal") {
     super();
@@ -22,7 +22,7 @@ class Chicken extends MovableObject {
     this.img = this.walk[0];
   }
 
-  /** @param {World} world - Aktuelle Spielrunde. */
+  /** @param {World} world - Current game round. */
   update(world) {
     if (this.isDead()) {
       this.img = this.dead;
@@ -32,7 +32,7 @@ class Chicken extends MovableObject {
     this.playAnimation(this.walk, world.time, 145);
   }
 
-  /** Läuft zwischen zwei Punkten um den Startplatz des Huhns. */
+  /** Patrols between two points near the chicken's starting position. */
   patrol() {
     if (this.x <= this.startX - 85) this.otherDirection = true;
     if (this.x >= this.startX + 85) this.otherDirection = false;

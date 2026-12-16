@@ -1,10 +1,10 @@
-/** Verwaltet alle Sounds und speichert die Stummschaltung. */
+/** Manages game audio and saves the mute setting. */
 class GameSounds {
   folder = "./assets/audio/sounds/";
   storageKey = "elPolloLocoMuted";
   effects = {};
 
-  /** Lädt Musik und Effekte aus dem vorhandenen Audio-Ordner. */
+  /** Loads music and effects from the audio folder. */
   constructor() {
     this.muted = this.readMute();
     this.addSound("music", "game/gameStart.mp3", 0.16, true);
@@ -14,14 +14,14 @@ class GameSounds {
     this.loadOtherEffects();
   }
 
-  /** Lädt die Effekte für Pepe. */
+  /** Loads Pepe's sound effects. */
   loadCharacterEffects() {
     this.addSound("jump", "character/characterJump.wav", 0.23);
     this.addSound("hurt", "character/characterDamage.mp3", 0.27);
     this.addSound("dead", "character/characterDead.wav", 0.25);
   }
 
-  /** Lädt die Effekte für Gegner, Münzen und Flaschen. */
+  /** Loads enemy and collectible sound effects. */
   loadOtherEffects() {
     this.addSound("coin", "collectibles/collectSound.wav", 0.23);
     this.addSound("bottle", "collectibles/bottleCollectSound.wav", 0.25);
@@ -31,10 +31,10 @@ class GameSounds {
     this.addSound("boss", "endboss/endbossApproach.wav", 0.27);
   }
 
-  /** @param {string} name - Interner Name des Sounds.
-   * @param {string} path - Dateipfad innerhalb des Audio-Ordners.
-   * @param {number} volume - Gewünschte Lautstärke.
-   * @param {boolean} loop - Wiederholt den Sound.
+  /** @param {string} name - Key used to look up the sound.
+   * @param {string} path - Path relative to the audio folder.
+   * @param {number} volume - Playback volume.
+   * @param {boolean} loop - Whether the sound loops.
    */
   addSound(name, path, volume, loop = false) {
     const audio = new Audio(this.folder + path);
@@ -44,7 +44,7 @@ class GameSounds {
     this.effects[name] = audio;
   }
 
-  /** @returns {boolean} Gespeicherte Stummschaltung. */
+  /** @returns {boolean} Whether mute was enabled in storage. */
   readMute() {
     try {
       return localStorage.getItem(this.storageKey) === "true";
@@ -53,18 +53,18 @@ class GameSounds {
     }
   }
 
-  /** Schaltet alle Sounds um und speichert die Einstellung, sofern möglich. */
+  /** Toggles mute and saves the setting when storage is available. */
   toggleMute() {
     this.muted = !this.muted;
     if (this.muted) this.stopAll();
     try {
       localStorage.setItem(this.storageKey, String(this.muted));
     } catch {
-      // Das Spiel bleibt bei gesperrtem Speicher bedienbar.
+      // The game remains playable when storage is unavailable.
     }
   }
 
-  /** @param {string} name - Name des abzuspielenden Sounds. */
+  /** @param {string} name - Key of the sound to play. */
   play(name) {
     if (this.muted) return;
     const audio = this.effects[name];
@@ -73,15 +73,15 @@ class GameSounds {
     audio.play().catch(() => {});
   }
 
-  /** @param {string} name - Name des Sounds.
-   * @param {boolean} active - Spielt den Sound ab, solange der Zustand anhält.
+  /** @param {string} name - Sound key.
+   * @param {boolean} active - Whether the sound should keep playing.
    */
   setLoop(name, active) {
     if (active) this.play(name);
     else this.stop(name);
   }
 
-  /** @param {string} name - Name des zu stoppenden Sounds. */
+  /** @param {string} name - Key of the sound to stop. */
   stop(name) {
     const audio = this.effects[name];
     if (audio.paused) return;
@@ -89,7 +89,7 @@ class GameSounds {
     audio.currentTime = 0;
   }
 
-  /** Stoppt alle Tracks und Effekte. */
+  /** Stops all music and sound effects. */
   stopAll() {
     Object.keys(this.effects).forEach((name) => this.stop(name));
   }

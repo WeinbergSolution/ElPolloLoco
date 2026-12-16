@@ -1,4 +1,4 @@
-/** Zeichnet ein Bild oder eine Folge von Animationsbildern auf den Canvas. */
+/** Draws sprites and animation frames on the canvas. */
 class DrawableObject {
   static imageCache = {};
   x = 0;
@@ -7,7 +7,7 @@ class DrawableObject {
   height = 100;
   otherDirection = false;
 
-  /** @param {string} path - Pfad zum Bild. */
+  /** @param {string} path - Path to the image. */
   loadImage(path) {
     if (!DrawableObject.imageCache[path]) {
       const image = new Image();
@@ -17,12 +17,12 @@ class DrawableObject {
     return DrawableObject.imageCache[path];
   }
 
-  /** @param {string[]} paths - Bildpfade in Abspielreihenfolge. */
+  /** @param {string[]} paths - Image paths in playback order. */
   loadImages(paths) {
     return paths.map((path) => this.loadImage(path));
   }
 
-  /** @param {CanvasRenderingContext2D} context - Zeichenfläche des Spiels. */
+  /** @param {CanvasRenderingContext2D} context - Canvas drawing context. */
   draw(context) {
     if (!this.img?.complete || !this.img.naturalWidth) return;
     if (this.otherDirection) {
@@ -34,11 +34,11 @@ class DrawableObject {
     if (this.otherDirection) context.restore();
   }
 
-  /** Spielt einen Clip ab und beginnt beim Wechsel wieder beim ersten Bild.
-   * @param {HTMLImageElement[]} images - Bilder des Clips.
-   * @param {number} time - Spielzeit in Millisekunden.
-   * @param {number} delay - Anzeigedauer pro Bild.
-   * @param {boolean} loop - Wiederholt den Clip.
+  /** Plays an animation from its first frame when the sequence changes.
+   * @param {HTMLImageElement[]} images - Animation frames.
+   * @param {number} time - Game time in milliseconds.
+   * @param {number} delay - Time to display each frame.
+   * @param {boolean} loop - Whether the animation loops.
    */
   playAnimation(images, time, delay, loop = true) {
     if (this.currentAnimation !== images) {

@@ -1,4 +1,4 @@
-/** @returns {Level} Eine neue Runde mit festen Gegner- und Fundorten. */
+/** @returns {Level} A new round with fixed enemy positions and varied collectible positions. */
 function createLevel1() {
   const enemies = [
     new Chicken(560), new SmallChicken(870), new Chicken(1210),
@@ -9,8 +9,8 @@ function createLevel1() {
   return new Level(enemies, new Endboss(2810), clouds, createBackground(width), createCollectibles(), width);
 }
 
-/** @param {number} width - Breite der Karte in Pixeln.
- * @returns {BackgroundObject[]} Lückenlose, abwechselnde Hintergrundabschnitte.
+/** @param {number} width - Level width in pixels.
+ * @returns {BackgroundObject[]} Alternating background tiles without gaps.
  */
 function createBackground(width) {
   const background = [];
@@ -20,8 +20,8 @@ function createBackground(width) {
   return background;
 }
 
-/** @param {number} x - Startposition des Abschnitts.
- * @param {number} variant - Nummer der Grafikvariante.
+/** @param {number} x - Starting position of the tile.
+ * @param {number} variant - Number of the background variant.
  */
 function createBackgroundTile(x, variant) {
   const folder = "./assets/img/5_background/layers/";
@@ -30,14 +30,19 @@ function createBackgroundTile(x, variant) {
   return layers.map((path) => new BackgroundObject(folder + path, x));
 }
 
-/** @returns {Collectible[]} Flaschen am Boden und Münzen entlang der Sprungroute. */
+/** @returns {Collectible[]} Bottles on the ground and coins at varied heights along the route. */
 function createCollectibles() {
-  const bottles = [275, 435, 720, 990, 1320, 1680, 2030, 2320, 2510,
+  const bottlePositions = [275, 435, 720, 990, 1320, 1680, 2030, 2320, 2510,
     3400, 3500, 3600, 3700, 3800, 3900];
-  const coins = [[330, 295], [570, 252], [890, 232], [1150, 250], [1450, 265],
+  const coinPositions = [[330, 295], [570, 252], [890, 232], [1150, 250], [1450, 265],
     [1740, 244], [2080, 246], [2330, 238], [2550, 251], [2720, 270]];
-  return [
-    ...bottles.map((x) => new Collectible("bottle", x, 360)),
-    ...coins.map(([x, y]) => new Collectible("coin", x, y)),
-  ];
+  const groundBottleY = MovableObject.groundLine - 64;
+  const bottles = bottlePositions.map((x) => new Collectible("bottle", x + randomOffset(32), groundBottleY));
+  const coins = coinPositions.map(([x, y]) => new Collectible("coin", x + randomOffset(48), y + randomOffset(18)));
+  return [...bottles, ...coins];
+}
+
+/** @param {number} spread - Maximum distance from the original position, in pixels. */
+function randomOffset(spread) {
+  return Math.floor(Math.random() * (2 * spread + 1)) - spread;
 }

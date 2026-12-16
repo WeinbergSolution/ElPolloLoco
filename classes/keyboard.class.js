@@ -1,22 +1,22 @@
-/** Speichert Eingaben verschiedener Tasten und Finger unabhängig voneinander. */
+/** Tracks each key and pointer independently. */
 class Keyboard {
   pressed = new Map();
 
-  /** @param {string} action - Spielaktion.
-   * @param {string} source - Taste oder Zeiger, der die Aktion ausgelöst hat.
-   * @param {boolean} active - Die Eingabe wird gehalten.
+  /** @param {string} action - Game action.
+   * @param {string} source - Key or pointer that triggered the action.
+   * @param {boolean} active - Whether the input is held.
    */
   set(action, source, active) {
     if (active) this.pressed.set(source, action);
     else this.pressed.delete(source);
   }
 
-  /** @param {string} action - Gesuchte Spielaktion. */
+  /** @param {string} action - Game action to look up. */
   isPressed(action) {
     return Array.from(this.pressed.values()).includes(action);
   }
 
-  /** Gibt alle Eingaben beim Wechsel der Ansicht frei. */
+  /** Releases all inputs when changing screens. */
   clear() {
     this.pressed.clear();
   }

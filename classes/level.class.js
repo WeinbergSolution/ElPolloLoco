@@ -1,11 +1,11 @@
-/** Hält alle Objekte einer frischen Spielrunde zusammen. */
+/** Holds the objects for one round. */
 class Level {
-  /** @param {MovableObject[]} enemies - Kleine und normale Gegner.
-   * @param {Endboss} boss - Endgegner.
-   * @param {Cloud[]} clouds - Wolken.
-   * @param {BackgroundObject[]} backgroundObjects - Hintergrundabschnitte.
-   * @param {Collectible[]} collectibles - Einsammelbare Gegenstände.
-   * @param {number} width - Breite der Karte in Pixeln.
+  /** @param {MovableObject[]} enemies - Small and regular enemies.
+   * @param {Endboss} boss - Level boss.
+   * @param {Cloud[]} clouds - Clouds in the level.
+   * @param {BackgroundObject[]} backgroundObjects - Background tiles.
+   * @param {Collectible[]} collectibles - Items the player can collect.
+   * @param {number} width - Level width in pixels.
    */
   constructor(enemies, boss, clouds, backgroundObjects, collectibles, width) {
     this.enemies = enemies;

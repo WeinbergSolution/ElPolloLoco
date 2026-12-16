@@ -1,4 +1,4 @@
-/** Geworfene Flasche mit Flugbahn und Spritzanimation. */
+/** Thrown bottle with a flight path and splash animation. */
 class ThrowableObject extends MovableObject {
   width = 60;
   height = 60;
@@ -7,11 +7,14 @@ class ThrowableObject extends MovableObject {
   splashTime = null;
   offset = { top: 12, right: 12, bottom: 6, left: 12 };
 
-  /** @param {Character} character - Pepe gibt Position und Wurfrichtung vor. */
-  constructor(character) {
+  /** @param {Character} character - Character throwing the bottle.
+   * @param {number} time - Release time in milliseconds.
+   */
+  constructor(character, time) {
     super();
-    this.x = character.x + (character.otherDirection ? 0 : character.width - this.width);
-    this.y = character.y + 176;
+    const hand = character.startThrow(time);
+    this.x = hand.x - this.width / 2;
+    this.y = hand.y - this.height / 2;
     this.speed = character.otherDirection ? -8.5 : 8.5;
     const folder = "./assets/img/6_salsa_bottle/bottle_rotation/";
     this.rotation = this.loadImages(makeImagePaths(folder, 1, 4, "_bottle_rotation.png"));
@@ -19,7 +22,7 @@ class ThrowableObject extends MovableObject {
     this.img = this.rotation[0];
   }
 
-  /** @param {number} time - Spielzeit in Millisekunden. */
+  /** @param {number} time - Game time in milliseconds. */
   update(time) {
     if (this.splashTime !== null) {
       this.playAnimation(this.splashFrames, time, 55, false);
@@ -30,8 +33,8 @@ class ThrowableObject extends MovableObject {
     this.playAnimation(this.rotation, time, 65);
   }
 
-  /** @param {number} time - Zeitpunkt der Kollision.
-   * @param {GameSounds} sounds - Soundeffekt für die zerbrochene Flasche.
+  /** @param {number} time - Time of the collision.
+   * @param {GameSounds} sounds - Audio controller for the bottle break effect.
    */
   splash(time, sounds) {
     this.splashTime = time;
@@ -39,7 +42,7 @@ class ThrowableObject extends MovableObject {
     sounds.play("breakBottle");
   }
 
-  /** @param {number} time - Spielzeit in Millisekunden. */
+  /** @param {number} time - Game time in milliseconds. */
   isFinished(time) {
     return this.splashTime !== null && time - this.splashTime >= 330;
   }

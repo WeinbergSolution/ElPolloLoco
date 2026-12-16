@@ -1,10 +1,10 @@
-/** Ein einzelner Abschnitt einer Hintergrundebene. */
+/** A single tile of a background layer. */
 class BackgroundObject extends DrawableObject {
   width = 720;
   height = 480;
 
-  /** @param {string} path - Bildpfad.
-   * @param {number} x - Position des Abschnitts.
+  /** @param {string} path - Image path.
+   * @param {number} x - Position of the tile.
    */
   constructor(path, x) {
     super();

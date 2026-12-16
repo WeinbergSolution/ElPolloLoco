@@ -1,17 +1,18 @@
-/** Pepe reagiert auf die Steuerung und wechselt zwischen seinen Animationen. */
+/** Handles Pepe's movement, controls, and animation. */
 class Character extends MovableObject {
   x = 96;
-  y = 180;
   width = 127;
   height = 250;
-  groundY = 180;
+  offset = { top: 101, right: 20, bottom: 12, left: 20 };
+  groundY = MovableObject.groundLine - this.height + this.offset.bottom;
+  y = this.groundY;
   speed = 4;
   lastActivity = 0;
   jumpHeld = false;
-  offset = { top: 101, right: 20, bottom: 3, left: 20 };
+  throwUntil = 0;
   spriteFolder = "./assets/img/2_character_pepe/";
 
-  /** Lädt die Animationsserien und zeigt den ersten Idle-Frame. */
+  /** Loads the sprite sequences and shows the first idle frame. */
   constructor() {
     super();
     this.idle = this.loadFrames("1_idle/idle/I-", 1, 10);
@@ -23,15 +24,15 @@ class Character extends MovableObject {
     this.img = this.idle[0];
   }
 
-  /** @param {string} prefix - Gemeinsamer Pfad und Dateipräfix.
-   * @param {number} start - Nummer des ersten Bildes.
-   * @param {number} count - Anzahl der Bilder.
+  /** @param {string} prefix - Path and filename prefix shared by the frames.
+   * @param {number} start - Number of the first frame.
+   * @param {number} count - Number of frames.
    */
   loadFrames(prefix, start, count) {
     return this.loadImages(makeImagePaths(this.spriteFolder + prefix, start, count));
   }
 
-  /** @param {World} world - Aktuelle Spielrunde. */
+  /** @param {World} world - Current game round. */
   update(world) {
     if (this.isDead()) return this.animate(world.time, false);
     const direction = Number(world.keyboard.isPressed("right")) - Number(world.keyboard.isPressed("left"));
@@ -44,8 +45,8 @@ class Character extends MovableObject {
     this.animate(world.time, direction !== 0);
   }
 
-  /** @param {number} direction - Laufrichtung.
-   * @param {number} endX - Rechter Rand des Levels.
+  /** @param {number} direction - Direction of movement.
+   * @param {number} endX - Right boundary of the level.
    */
   move(direction, endX) {
     if (direction === 0) return;
@@ -53,7 +54,7 @@ class Character extends MovableObject {
     this.x = Math.min(endX, Math.max(35, this.x + direction * this.speed));
   }
 
-  /** @param {World} world - Liefert die Eingabe und den Sprungsound. */
+  /** @param {World} world - Round with the input state and jump sound. */
   checkJump(world) {
     const pressed = world.keyboard.isPressed("jump");
     if (pressed && !this.jumpHeld && this.y === this.groundY) {
@@ -63,7 +64,7 @@ class Character extends MovableObject {
     this.jumpHeld = pressed;
   }
 
-  /** Hält Pepe nach der Landung exakt auf Bodenhöhe. */
+  /** Snaps Pepe back to ground level when he lands. */
   updateHeight() {
     if (this.y === this.groundY && this.speedY <= 0) return;
     this.applyGravity();
@@ -73,11 +74,15 @@ class Character extends MovableObject {
     }
   }
 
-  /** @param {number} time - Spielzeit in Millisekunden.
-   * @param {boolean} walking - Pepe bewegt sich seitlich.
+  /** @param {number} time - Game time in milliseconds.
+   * @param {boolean} walking - Whether Pepe is moving sideways.
    */
   animate(time, walking) {
     if (this.isDead()) return this.playAnimation(this.dead, time, 105, false);
+    if (time < this.throwUntil) {
+      this.img = this.throwPose;
+      return;
+    }
     if (this.isHurt(time, 480)) return this.playAnimation(this.hurt, time, 140);
     if (this.y < this.groundY) return this.playAnimation(this.jumpFrames, time, 75, false);
     if (walking) return this.playAnimation(this.walk, time, 90);
@@ -85,7 +90,24 @@ class Character extends MovableObject {
     this.playAnimation(this.idle, time, 125);
   }
 
-  /** @param {number} time - Spielzeit in Millisekunden. */
+  /** Shows the release pose and returns the position of Pepe's throwing hand.
+   * @param {number} time - Game time in milliseconds.
+   * @returns {{x: number, y: number}} Hand position in level coordinates.
+   */
+  startThrow(time) {
+    const inAir = this.y < this.groundY;
+    const handX = inAir ? 111 : 103;
+    const handY = inAir ? 147 : 166;
+    this.throwPose = inAir ? this.jumpFrames[4] : this.walk[0];
+    this.throwUntil = time + 120;
+    this.img = this.throwPose;
+    return {
+      x: this.x + (this.otherDirection ? this.width - handX : handX),
+      y: this.y + handY,
+    };
+  }
+
+  /** @param {number} time - Game time in milliseconds. */
   isSleeping(time) {
     return time - this.lastActivity >= 12000;
   }

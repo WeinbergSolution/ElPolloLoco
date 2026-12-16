@@ -1,43 +1,44 @@
-/** Gemeinsame Bewegung und Lebenspunkte für Spielfiguren. */
+/** Shared movement and health for game objects. */
 class MovableObject extends CollidableObject {
+  static groundLine = 418;
   speed = 0;
   speedY = 0;
   acceleration = 0.6;
   energy = 100;
   lastHit = -Infinity;
 
-  /** Bewegt das Objekt um seine Geschwindigkeit nach rechts. */
+  /** Moves the object right by its speed. */
   moveRight() {
     this.x += this.speed;
   }
 
-  /** Bewegt das Objekt um seine Geschwindigkeit nach links. */
+  /** Moves the object left by its speed. */
   moveLeft() {
     this.x -= this.speed;
   }
 
-  /** Wendet für einen Spielschritt die Schwerkraft an. */
+  /** Applies gravity for one game step. */
   applyGravity() {
     this.y -= this.speedY;
     this.speedY -= this.acceleration;
   }
 
-  /** @param {number} damage - Abzuziehende Lebenspunkte.
-   * @param {number} time - Spielzeit in Millisekunden.
+  /** @param {number} damage - Health points to subtract.
+   * @param {number} time - Game time in milliseconds.
    */
   hit(damage, time) {
     this.energy = Math.max(0, this.energy - damage);
     this.lastHit = time;
   }
 
-  /** @param {number} time - Spielzeit in Millisekunden.
-   * @param {number} duration - Dauer der Trefferreaktion.
+  /** @param {number} time - Game time in milliseconds.
+   * @param {number} duration - Duration of the hit reaction.
    */
   isHurt(time, duration) {
     return time - this.lastHit < duration;
   }
 
-  /** @returns {boolean} Ob alle Lebenspunkte verbraucht sind. */
+  /** @returns {boolean} Whether the object has run out of health. */
   isDead() {
     return this.energy === 0;
   }

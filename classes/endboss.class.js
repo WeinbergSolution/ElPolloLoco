@@ -1,15 +1,15 @@
-/** Endgegner mit Warnphase, Angriff und eigenen Trefferanimationen. */
+/** Boss with a warning phase, attacks, and hit animations. */
 class Endboss extends MovableObject {
-  y = 188;
   width = 225;
   height = 260;
   damage = 25;
-  offset = { top: 48, right: 17, bottom: 19, left: 24 };
+  offset = { top: 48, right: 17, bottom: 8, left: 24 };
+  y = MovableObject.groundLine - this.height + this.offset.bottom;
   alertTime = 0;
   active = false;
   attackFrameDuration = 85;
 
-  /** @param {number} x - Startposition vor dem Nachschubbereich. */
+  /** @param {number} x - Starting position before the supply area. */
   constructor(x) {
     super();
     this.x = x;
@@ -23,16 +23,16 @@ class Endboss extends MovableObject {
     this.img = this.alert[0];
   }
 
-  /** @param {string} folder - Ordner der Animation.
-   * @param {number} start - Nummer des ersten Bildes.
-   * @param {number} count - Anzahl der Bilder.
+  /** @param {string} folder - Animation folder.
+   * @param {number} start - Number of the first frame.
+   * @param {number} count - Number of frames.
    */
   loadFrames(folder, start, count) {
     const path = "./assets/img/4_enemie_boss_chicken/" + folder + "/G";
     return this.loadImages(makeImagePaths(path, start, count));
   }
 
-  /** @param {World} world - Aktuelle Spielrunde. */
+  /** @param {World} world - Current game round. */
   update(world) {
     const time = world.time;
     if (this.isDead()) return this.playAnimation(this.dead, time, 200, false);
@@ -44,7 +44,7 @@ class Endboss extends MovableObject {
     this.chase(world.character, time);
   }
 
-  /** @param {World} world - Liefert Pepes Position und den Warnsound. */
+  /** @param {World} world - Round with Pepe's position and the warning sound. */
   checkApproach(world) {
     if (Math.abs(this.x - world.character.x) > 470) return;
     this.active = true;
@@ -52,8 +52,8 @@ class Endboss extends MovableObject {
     world.sounds.play("boss");
   }
 
-  /** @param {Character} character - Ziel des Gegners.
-   * @param {number} time - Spielzeit in Millisekunden.
+  /** @param {Character} character - Target of the boss.
+   * @param {number} time - Game time in milliseconds.
    */
   chase(character, time) {
     const distance = this.distanceTo(character);
@@ -70,37 +70,37 @@ class Endboss extends MovableObject {
     }
   }
 
-  /** Beendet einen begonnenen Angriff mit einer kurzen Erholungspause.
-   * @param {number} time - Spielzeit in Millisekunden.
+  /** Finishes the attack and leaves a short recovery window.
+   * @param {number} time - Game time in milliseconds.
    */
   continueAttack(time) {
     if (this.getAttackFrame(time) < 7) this.advance(2.65);
     this.playAnimation(this.attack, time, this.attackFrameDuration, false);
   }
 
-  /** @param {number} speed - Strecke pro Spielschritt. */
+  /** @param {number} speed - Distance moved in one game step. */
   advance(speed) {
     const nextX = this.x + (this.otherDirection ? speed : -speed);
     this.x = Math.min(this.arenaRight, Math.max(this.arenaLeft, nextX));
   }
 
-  /** Prüft, ob Pepe vom tiefen Angriff erwischt wird.
-   * @param {Character} character - Spielfigur in Reichweite.
-   * @param {number} time - Spielzeit in Millisekunden.
+  /** Checks whether the boss's low attack can hit Pepe.
+   * @param {Character} character - Character within attack range.
+   * @param {number} time - Game time in milliseconds.
    */
   canDamage(character, time) {
     if (this.currentAnimation !== this.attack || this.isHurt(time, 390)) return false;
     const frame = this.getAttackFrame(time);
     const inFront = (this.distanceTo(character) > 0) === this.otherDirection;
-    return inFront && frame >= 3 && frame <= 6 && character.getBounds().bottom > this.y + 205;
+    return inFront && frame >= 3 && frame <= 6 && character.getBounds().bottom > MovableObject.groundLine - 34;
   }
 
-  /** @param {Character} character - Spielfigur für den Positionsvergleich. */
+  /** @param {Character} character - Character whose position is compared with the boss. */
   distanceTo(character) {
     return character.x + character.width / 2 - (this.x + this.width / 2);
   }
 
-  /** @param {number} time - Spielzeit in Millisekunden. */
+  /** @param {number} time - Game time in milliseconds. */
   getAttackFrame(time) {
     return Math.floor((time - this.animationStart) / this.attackFrameDuration);
   }

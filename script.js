@@ -13,17 +13,17 @@ const touchControls = document.getElementById("touchControls");
 const muteButton = document.getElementById("muteButton");
 const helpDialog = document.getElementById("helpDialog");
 
-/** @param {string} prefix - Bildpfad ohne die fortlaufende Nummer.
- * @param {number} start - Nummer der ersten Datei.
- * @param {number} count - Anzahl der Dateien.
- * @param {string} suffix - Dateiendung samt optionalem Namenszusatz.
- * @returns {string[]} Pfade in Abspielreihenfolge.
+/** @param {string} prefix - Image path without the sequence number.
+ * @param {number} start - Number of the first file.
+ * @param {number} count - Number of files.
+ * @param {string} suffix - File suffix, including any text after the number.
+ * @returns {string[]} Paths in playback order.
  */
 function makeImagePaths(prefix, start, count, suffix = ".png") {
   return Array.from({ length: count }, (_, index) => prefix + (start + index) + suffix);
 }
 
-/** Verknüpft Menüs, Spielsteuerung und Pausenzustand mit der Seite. */
+/** Sets up the menus, controls, and pause behavior. */
 function init() {
   bindMenu();
   bindInput();
@@ -33,7 +33,7 @@ function init() {
   portrait.addEventListener("change", updatePause);
 }
 
-/** Verbindet die statischen Menüs mit den Aktionen. */
+/** Binds menu controls to their actions. */
 function bindMenu() {
   document.getElementById("startButton").addEventListener("click", startGame);
   document.getElementById("restartButton").addEventListener("click", startGame);
@@ -45,7 +45,7 @@ function bindMenu() {
   muteButton.addEventListener("click", toggleMute);
 }
 
-/** Erstellt eine frische Spielrunde und verschiebt den Fokus zum Spielfeld. */
+/** Starts a new round and focuses the canvas. */
 function startGame() {
   if (portrait.matches) return;
   world?.stop();
@@ -56,7 +56,7 @@ function startGame() {
   canvas.focus();
 }
 
-/** Beendet die Runde und öffnet den Startbildschirm. */
+/** Ends the round and opens the start screen. */
 function showHome() {
   world?.stop();
   world = undefined;
@@ -65,7 +65,7 @@ function showHome() {
   document.getElementById("startButton").focus();
 }
 
-/** @param {"won"|"lost"} result - Ausgang der abgeschlossenen Runde. */
+/** @param {"won"|"lost"} result - Final result of the round. */
 function showEnd(result) {
   document.getElementById("endTitle").textContent = result === "won" ? "Gewonnen!" : "Game Over";
   document.getElementById("endSummary").textContent = "Gesammelte Münzen · " + world.coins + " / 10";
@@ -73,7 +73,7 @@ function showEnd(result) {
   document.getElementById("restartButton").focus();
 }
 
-/** @param {"home"|"game"|"end"} name - Gewünschte Spielansicht. */
+/** @param {"home"|"game"|"end"} name - Screen to show. */
 function showScreen(name) {
   startScreen.hidden = name !== "home";
   endScreen.hidden = name !== "end";
@@ -81,15 +81,15 @@ function showScreen(name) {
   touchControls.hidden = name !== "game";
 }
 
-/** Pausiert die Simulation im Hochformat und bei ausgeblendetem Browser-Tab. */
+/** Pauses the game in portrait mode or when the tab is hidden. */
 function updatePause() {
   keyboard.clear();
   if (portrait.matches && helpDialog.open) helpDialog.close();
   if (isRoundRunning()) world.setPaused(document.hidden || portrait.matches);
 }
 
-/** Schaltet den Ton um und startet die Musik bei einer laufenden Runde erneut.
- * @param {MouseEvent} event - Klick auf den Tonschalter.
+/** Toggles sound and resumes music during an active round.
+ * @param {MouseEvent} event - Click event from the sound button.
  */
 function toggleMute(event) {
   sounds.toggleMute();
@@ -100,18 +100,17 @@ function toggleMute(event) {
   }
 }
 
-/** Aktualisiert Text und gedrückten Zustand des Tonschalters. */
+/** Shows the action taken by the sound button. */
 function updateMuteButton() {
-  muteButton.textContent = sounds.muted ? "Ton aus" : "Ton an";
-  muteButton.setAttribute("aria-pressed", String(sounds.muted));
+  muteButton.textContent = sounds.muted ? "Ton einschalten" : "Ton ausschalten";
 }
 
-/** @returns {boolean} Ob eine Runde mit Eingabemöglichkeit aktiv ist. */
+/** @returns {boolean} Whether a round is active. */
 function isRoundRunning() {
   return Boolean(world && !world.finished);
 }
 
-/** Verbindet Tastatur und Touchflächen mit der gemeinsamen Eingabeverwaltung. */
+/** Connects the keyboard and touch buttons to the input handler. */
 function bindInput() {
   window.addEventListener("keydown", handleGameKey);
   window.addEventListener("keyup", handleGameKey);
@@ -119,7 +118,7 @@ function bindInput() {
   touchControls.querySelectorAll("button").forEach(bindTouchButton);
 }
 
-/** @param {KeyboardEvent} event - Gedrückte oder losgelassene Taste. */
+/** @param {KeyboardEvent} event - Key press or release event. */
 function handleGameKey(event) {
   const action = keyActions[event.code];
   if (!action) return;
@@ -130,7 +129,7 @@ function handleGameKey(event) {
   if (!event.repeat) keyboard.set(action, event.code, true);
 }
 
-/** @param {HTMLButtonElement} button - Touchfläche einer Spielaktion. */
+/** @param {HTMLButtonElement} button - Touch button for the game action. */
 function bindTouchButton(button) {
   button.addEventListener("pointerdown", (event) => startTouch(event, button));
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
@@ -138,8 +137,8 @@ function bindTouchButton(button) {
   }
 }
 
-/** @param {PointerEvent} event - Zeiger, der die Fläche drückt.
- * @param {HTMLButtonElement} button - Fläche der Spielaktion.
+/** @param {PointerEvent} event - Pointer event from pressing the button.
+ * @param {HTMLButtonElement} button - Button for the game action.
  */
 function startTouch(event, button) {
   if (event.button !== 0 || !isRoundRunning() || world.paused || world.result) return;

@@ -1,8 +1,8 @@
-/** Münze oder Flasche, die Pepe einsammeln kann. */
+/** Coin or bottle that Pepe can pick up. */
 class Collectible extends CollidableObject {
-  /** @param {"coin"|"bottle"} kind - Art des Gegenstands.
-   * @param {number} x - Position im Level.
-   * @param {number} y - Höhe im Level.
+  /** @param {"coin"|"bottle"} kind - Type of collectible.
+   * @param {number} x - Horizontal position in the level.
+   * @param {number} y - Vertical position in the level.
    */
   constructor(kind, x, y) {
     super();
@@ -13,7 +13,7 @@ class Collectible extends CollidableObject {
     else this.setUpBottle();
   }
 
-  /** Lädt die beiden Bilder der Münze. */
+  /** Loads the two coin frames. */
   setUpCoin() {
     this.width = this.height = 100;
     this.offset = { top: 33, right: 33, bottom: 33, left: 33 };
@@ -21,14 +21,14 @@ class Collectible extends CollidableObject {
     this.img = this.frames[0];
   }
 
-  /** Richtet die Trefferbox an der sichtbaren Flasche aus. */
+  /** Fits the collision bounds to the visible bottle. */
   setUpBottle() {
     this.width = this.height = 72;
     this.offset = { top: 15, right: 14, bottom: 8, left: 32 };
     this.img = this.loadImage("./assets/img/6_salsa_bottle/1_salsa_bottle_on_ground.png");
   }
 
-  /** @param {number} time - Spielzeit in Millisekunden. */
+  /** @param {number} time - Game time in milliseconds. */
   update(time) {
     if (this.frames) this.playAnimation(this.frames, time, 230);
   }

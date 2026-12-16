@@ -1,23 +1,32 @@
-/** Statusbalken mit dem passenden Bild für den aktuellen Füllstand. */
+/** Displays a status bar frame for the current percentage. */
 class StatusBar extends DrawableObject {
   width = 152;
   height = 40;
 
-  /** @param {string} folder - Ordner mit den sechs Füllständen.
-   * @param {number} x - Horizontale HUD-Position.
-   * @param {number} y - Vertikale HUD-Position.
-   * @param {number} percent - Anfänglicher Füllstand.
+  /** @param {string} folder - Folder containing the six status bar frames.
+   * @param {number} x - Horizontal position in the HUD.
+   * @param {number} y - Vertical position in the HUD.
+   * @param {number} percent - Initial percentage.
    */
   constructor(folder, x, y, percent) {
     super();
     this.x = x;
     this.y = y;
-    const path = "./assets/img/7_statusbars/" + folder;
-    this.images = this.loadImages([0, 20, 40, 60, 80, 100].map((value) => path + "/" + value + ".png"));
+    this.images = this.loadStatusImages(folder);
     this.setPercentage(percent);
   }
 
-  /** @param {number} percent - Füllstand zwischen 0 und 100. */
+  /** @param {string} folder - Folder containing the status bar images. */
+  loadStatusImages(folder) {
+    const path = "./assets/img/7_statusbars/" + folder;
+    const imagePaths = [];
+    for (let percent = 0; percent <= 100; percent += 20) {
+      imagePaths.push(path + "/" + percent + ".png");
+    }
+    return this.loadImages(imagePaths);
+  }
+
+  /** @param {number} percent - Percentage between 0 and 100. */
   setPercentage(percent) {
     const index = Math.max(0, Math.min(5, Math.ceil(percent / 20)));
     this.img = this.images[index];

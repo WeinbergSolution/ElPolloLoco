@@ -1,8 +1,8 @@
-/** Berücksichtigt den durchsichtigen Rand der Sprites bei Kollisionen. */
+/** Accounts for transparent sprite margins in collisions. */
 class CollidableObject extends DrawableObject {
   offset = { top: 0, right: 0, bottom: 0, left: 0 };
 
-  /** @returns {{left: number, right: number, top: number, bottom: number}} Trefferbox. */
+  /** @returns {{left: number, right: number, top: number, bottom: number}} Collision bounds. */
   getBounds() {
     const { top, right, bottom, left } = this.offset;
     return {
@@ -13,7 +13,7 @@ class CollidableObject extends DrawableObject {
     };
   }
 
-  /** @param {CollidableObject} object - Anderes Objekt auf der Karte. */
+  /** @param {CollidableObject} object - Other object in the level. */
   isColliding(object) {
     const a = this.getBounds();
     const b = object.getBounds();

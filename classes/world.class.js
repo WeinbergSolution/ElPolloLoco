@@ -1,4 +1,4 @@
-/** Steuert eine Spielrunde, prüft Kollisionen und zeichnet das Ergebnis. */
+/** Runs the round, checks collisions, and draws the scene. */
 class World {
   character = new Character();
   level = createLevel1();
@@ -14,10 +14,10 @@ class World {
   bottleBar = new StatusBar("1_statusbar/3_statusbar_bottle/orange", 12, 49, 0);
   coinBar = new StatusBar("1_statusbar/1_statusbar_coin/blue", 12, 86, 0);
 
-  /** @param {HTMLCanvasElement} canvas - Zeichenfläche.
-   * @param {Keyboard} keyboard - Eingabestatus.
-   * @param {GameSounds} sounds - Audio der Anwendung.
-   * @param {function(string): void} onFinish - Zeigt den Endbildschirm.
+  /** @param {HTMLCanvasElement} canvas - Game canvas.
+   * @param {Keyboard} keyboard - Keyboard and touch input state.
+   * @param {GameSounds} sounds - Game audio controller.
+   * @param {function(string): void} onFinish - Callback that shows the end screen.
    */
   constructor(canvas, keyboard, sounds, onFinish) {
     this.canvas = canvas;
@@ -29,7 +29,7 @@ class World {
     this.frame = requestAnimationFrame((time) => this.run(time));
   }
 
-  /** @param {number} now - Zeitstempel des Browsers in Millisekunden. */
+  /** @param {number} now - Browser timestamp in milliseconds. */
   run(now) {
     this.remainder = (this.remainder || 0) + Math.min(now - (this.lastFrame ?? now), 50);
     this.lastFrame = now;
@@ -41,14 +41,14 @@ class World {
     if (!this.finished) this.frame = requestAnimationFrame((time) => this.run(time));
   }
 
-  /** Stoppt die Runde und gibt den letzten Animationsauftrag frei. */
+  /** Stops the round and cancels its next animation frame. */
   stop() {
     this.finished = true;
     cancelAnimationFrame(this.frame);
     this.sounds.stopAll();
   }
 
-  /** @param {boolean} paused - Ob die Runde vorübergehend eingefroren ist. */
+  /** @param {boolean} paused - Whether the round is paused. */
   setPaused(paused) {
     if (paused === this.paused) return;
     this.paused = paused;
@@ -56,7 +56,7 @@ class World {
     else if (!this.result) this.sounds.play("music");
   }
 
-  /** Aktualisiert eine Runde um einen gleich langen Spielschritt. */
+  /** Advances the round by one fixed time step. */
   update() {
     this.time += this.step;
     if (this.result) return this.updateEnding();
@@ -72,13 +72,13 @@ class World {
     this.checkResult();
   }
 
-  /** Hält den sichtbaren Ausschnitt innerhalb der Hintergrundabschnitte. */
+  /** Keeps the camera within the background tiles. */
   updateCamera() {
     const maxX = this.level.width - this.canvas.width;
     this.cameraX = Math.max(0, Math.min(maxX, this.character.x - 110));
   }
 
-  /** Aktualisiert Gegner, Wolken, Gegenstände und geworfene Flaschen. */
+  /** Updates enemies, clouds, collectibles, and thrown bottles. */
   updateObjects() {
     this.level.clouds.forEach((cloud) => cloud.update(this.level.width));
     this.targets.forEach((enemy) => enemy.update(this));
@@ -87,26 +87,28 @@ class World {
     this.projectiles = this.projectiles.filter((bottle) => !bottle.isFinished(this.time));
   }
 
-  /** @param {ThrowableObject} bottle - Geworfene Flasche. */
+  /** @param {ThrowableObject} bottle - Thrown bottle. */
   updateBottle(bottle) {
     bottle.update(this.time);
     if (bottle.splashTime !== null) return;
     const enemy = this.targets.find((target) => !target.isDead() && bottle.isColliding(target));
     if (enemy) this.hitEnemy(enemy);
-    if (enemy || bottle.y >= 389 || bottle.x + bottle.width < 0 || bottle.x >= this.level.width) {
+    const groundHit = bottle.getBounds().bottom >= MovableObject.groundLine;
+    if (groundHit) bottle.y = MovableObject.groundLine - bottle.height + bottle.offset.bottom;
+    if (enemy || groundHit || bottle.x + bottle.width < 0 || bottle.x >= this.level.width) {
       bottle.splash(this.time, this.sounds);
     }
   }
 
-  /** @param {MovableObject} enemy - Getroffener Gegner. */
+  /** @param {MovableObject} enemy - Enemy that was hit. */
   hitEnemy(enemy) {
     const boss = enemy === this.level.boss;
     enemy.hit(boss ? 25 : 1, this.time);
     this.sounds.play(boss ? "boss" : enemy.deathSound);
   }
 
-  /** @param {number} previousFeet - Unterkante von Pepes Trefferbox vor dem Schritt.
-   * @param {boolean} wasFalling - Pepe bewegt sich abwärts.
+  /** @param {number} previousFeet - Bottom of Pepe's collision bounds before the step.
+   * @param {boolean} wasFalling - Whether Pepe is moving downward.
    */
   checkEnemyContact(previousFeet, wasFalling) {
     for (const enemy of this.targets) {
@@ -123,15 +125,15 @@ class World {
     }
   }
 
-  /** @param {MovableObject} enemy - Gegner mit überlappender Trefferbox.
-   * @param {number} previousFeet - Unterkante vor der Bewegung.
-   * @param {boolean} wasFalling - Pepe war im Sinkflug.
+  /** @param {MovableObject} enemy - Enemy overlapping the character.
+   * @param {number} previousFeet - Bottom of Pepe's collision bounds before moving.
+   * @param {boolean} wasFalling - Whether Pepe was falling.
    */
   isStomp(enemy, previousFeet, wasFalling) {
     return enemy !== this.level.boss && wasFalling && previousFeet <= enemy.getBounds().top;
   }
 
-  /** @param {number} damage - Lebenspunkte, die der Gegner abzieht. */
+  /** @param {number} damage - Damage dealt by the enemy. */
   hurtCharacter(damage) {
     if (this.character.isHurt(this.time, 950)) return;
     this.character.hit(damage, this.time);
@@ -140,7 +142,7 @@ class World {
     this.sounds.play(this.character.isDead() ? "dead" : "hurt");
   }
 
-  /** Sammelt Gegenstände bei Berührung ein und entfernt sie von der Karte. */
+  /** Picks up items on contact and removes them from the level. */
   checkCollectibles() {
     this.level.collectibles = this.level.collectibles.filter((item) => {
       if (!this.character.isColliding(item)) return true;
@@ -149,7 +151,7 @@ class World {
     });
   }
 
-  /** @param {Collectible} item - Eingesammelter Gegenstand. */
+  /** @param {Collectible} item - Collected item. */
   collect(item) {
     if (item.kind === "coin") {
       this.coins++;
@@ -161,11 +163,12 @@ class World {
     this.sounds.play(item.kind);
   }
 
-  /** Wirft pro Tastendruck höchstens eine Flasche aus dem Vorrat. */
+  /** Throws at most one bottle from the inventory per press. */
   checkThrow() {
     const pressed = this.keyboard.isPressed("throw");
-    if (pressed && !this.throwHeld && this.bottles > 0 && this.time - this.lastThrow >= 260) {
-      this.projectiles.push(new ThrowableObject(this.character));
+    const ready = this.bottles > 0 && !this.character.isDead() && this.time - this.lastThrow >= 260;
+    if (pressed && !this.throwHeld && ready) {
+      this.projectiles.push(new ThrowableObject(this.character, this.time));
       this.bottles--;
       this.bottleBar.setPercentage(this.bottles / this.level.bottleCount * 100);
       this.lastThrow = this.character.lastActivity = this.time;
@@ -173,14 +176,14 @@ class World {
     this.throwHeld = pressed;
   }
 
-  /** Passt die Lauf- und Schlafgeräusche an Pepes Verhalten an. */
+  /** Updates the footsteps and snoring to match Pepe's state. */
   updateAudio() {
     const running = this.character.currentAnimation === this.character.walk && !this.character.isDead();
     this.sounds.setLoop("run", running);
     this.sounds.setLoop("sleep", this.character.isSleeping(this.time) && !this.character.isDead());
   }
 
-  /** Startet den Ausgang der Runde nach einem Sieg oder einer Niederlage. */
+  /** Starts the win or loss sequence. */
   checkResult() {
     if (this.character.isDead()) this.result = "lost";
     else if (this.level.boss.isDead()) this.result = "won";
@@ -191,7 +194,7 @@ class World {
     this.sounds.stop("sleep");
   }
 
-  /** Spielt die Schlussanimation ab und beendet danach die Runde. */
+  /** Plays the final animation and ends the round. */
   updateEnding() {
     if (this.result === "lost") this.character.animate(this.time, false);
     else this.level.boss.update(this);
@@ -200,7 +203,7 @@ class World {
     this.onFinish(this.result);
   }
 
-  /** Zeichnet Karte und HUD in getrennten Koordinaten. */
+  /** Draws the level and HUD in separate coordinate systems. */
   draw() {
     const context = this.context;
     context.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -211,7 +214,7 @@ class World {
     this.drawHud();
   }
 
-  /** Zeichnet die sichtbaren Objekte in der richtigen Reihenfolge. */
+  /** Draws visible objects in the right order. */
   drawMap() {
     const { backgroundObjects, clouds, collectibles, enemies, boss } = this.level;
     this.drawObjects(backgroundObjects);
@@ -221,7 +224,7 @@ class World {
     this.drawObjects([boss, this.character, ...this.projectiles]);
   }
 
-  /** @param {DrawableObject[]} objects - Objekte in Zeichenreihenfolge. */
+  /** @param {DrawableObject[]} objects - Objects in drawing order. */
   drawObjects(objects) {
     for (const object of objects) {
       if (object.x + object.width >= this.cameraX && object.x <= this.cameraX + this.canvas.width) {
@@ -230,7 +233,7 @@ class World {
     }
   }
 
-  /** Zeigt Füllstand und exakten Wert von Leben, Flaschen und Münzen. */
+  /** Shows both the bars and exact values for health, bottles, and coins. */
   drawHud() {
     const context = this.context;
     [this.statusBar, this.bottleBar, this.coinBar].forEach((bar) => bar.draw(context));
@@ -243,9 +246,9 @@ class World {
     }
   }
 
-  /** @param {string} value - Sichtbarer Wert im HUD.
-   * @param {number} x - Horizontale Position.
-   * @param {number} y - Vertikale Position.
+  /** @param {string} value - Value displayed in the HUD.
+   * @param {number} x - Horizontal position.
+   * @param {number} y - Vertical position.
    */
   drawValue(value, x, y) {
     this.context.lineWidth = 4;
